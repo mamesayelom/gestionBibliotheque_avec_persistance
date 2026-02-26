@@ -111,3 +111,7 @@ UNLOCK TABLES;
 /*!40111 SET SQL_NOTES=@OLD_SQL_NOTES */;
 
 -- Dump completed on 2026-02-25 16:44:50
+
+
+
+create table utilisateurs (id int primary key auto_increment, nom varchar(100) not null, prenom varchar(100) not null, email varchar(100) not null unique, mdp varchar(255) not null unique);

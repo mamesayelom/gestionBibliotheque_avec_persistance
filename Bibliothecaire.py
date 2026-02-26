@@ -1,7 +1,7 @@
 from Livre import Livre
 from Magazine import Magazine
-from Adherent import Adherant
 from bd import get_connection
+import bcrypt
 
 class Bibliothecaire:
         
@@ -87,9 +87,6 @@ class Bibliothecaire:
                 print(f"Prenom : {e["prenom"]}, nom : {e["nom"]} -> {e["titre"]}")
         except Exception as e:
             print(e)
-            
-
-     
    
 
     @staticmethod
@@ -162,8 +159,6 @@ class Bibliothecaire:
             cursor.close()
             connection.close()
     
-  
-    
     @staticmethod
     def Retourner_document(id_document, id_adherent, date_prevu):
         try:
@@ -201,12 +196,7 @@ class Bibliothecaire:
                     sql = "update emprunts set etat = %s where id_adherent = %s and id_document = %s and date_prevu = %s"
                     cusor.execute(sql, ('retourner', adherent['id'], document['id'],  date_prevu))
                     connection.commit()
-                     
-
                     
-                    
-
-
             if document['type'] == 'magazine':
                 magazine = Magazine(document['titre'], document['auteur'], document['date_publication'], document['genre'], document['type'])
                 if not magazine.Retour():
@@ -221,6 +211,54 @@ class Bibliothecaire:
         finally:
             cusor.close()
             connection.close()
+
+    @staticmethod
+    def inscription(utilisateurs):
+        try:
+            connection = get_connection()
+            cursor = connection.cursor()
+
+            query = "insert into utilisateurs (nom, prenom, email, mdp) values (%s,%s,%s,%s)"
+            cursor.execute(query, (utilisateurs.nom, utilisateurs.prenom, utilisateurs.email, utilisateurs.mdp))
+            connection.commit()
+            print("Utilisateur ajouter avec succes")
+
+        except Exception as e:
+            print("Erreur lors de l'ajout de l'utilisteur :", e)
+
+        finally:
+            cursor.close()
+            connection.close()
+
+
+    def trouver_par_email(self, email):
+        connection = get_connection()
+        cursor = connection.cursor(dictionary=True)
+        try:
+            query = "SELECT * FROM utilisateurs WHERE email = %s"
+            cursor.execute(query, (email,))
+            result = cursor.fetchone()
+            cursor.close()
+            return result
+        except Exception as e:
+            print(e)
+        finally:    
+            cursor.close()
+            connection.close()        
+
+    
+    def se_connecter(self, email, mdp):
+
+        user = self.trouver_par_email(email)
+
+        if user is None:
+            print("Email invalide")
+            return False
+        else:
+            mdp_hash=user["mdp"]
+            if bcrypt.checkpw(mdp.encode('utf-8'), mdp_hash.encode('utf-8')):
+                return True
+           
 
 
                 
