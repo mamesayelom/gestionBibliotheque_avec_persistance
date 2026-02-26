@@ -4,9 +4,6 @@ from Adherent import Adherant
 from bd import get_connection
 
 class Bibliothecaire:
-    def __init__(self):
-        self. documents = []
-        self.liste_adherants = []
         
     @staticmethod
     def ajouter_document(document):
